@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestion Parking Simple</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 20px; color: #333; }
+    .container { max-width: 800px; margin: auto; }
+    .stats { display: flex; gap: 15px; margin-bottom: 20px; }
+    .card { flex: 1; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center; }
+    .card h2 { margin: 5px 0; font-size: 28px; color: #007bff; }
+    .form-box { background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; gap: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; }
+    button { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; color: white; }
+    .btn-in { background: #28a745; }
+    .btn-out { background: #dc3545; padding: 6px 12px; }
+    table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: #1e293b; color: white; }
+    .badge { padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+    .en-cours { background: #fff3cd; color: #856404; }
+    .termine { background: #d4edda; color: #155724; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🅿️ Parking Intelligent (Version Simple)</h1>
+
+  <!-- Compteurs -->
+  <div class="stats">
+    <div class="card">
+      <div>Véhicules garés</div>
+      <h2 id="count-in">1</h2>
+    </div>
+    <div class="card">
+      <div>Places disponibles</div>
+      <h2 id="count-free">29 / 30</h2>
+    </div>
+  </div>
+
+  <!-- Formulaire Entrée -->
+  <div class="form-box">
+    <input type="text" id="plate-input" placeholder="Ex: 123 تونس 4567" value="123 تونس 4567">
+    <button class="btn-in" onclick="pointerEntree()">+ Pointer Entrée</button>
+  </div>
+
+  <!-- Tableau -->
+  <table>
+    <thead>
+      <tr>
+        <th>Immatriculation</th>
+        <th>Heure Entrée</th>
+        <th>Heure Sortie</th>
+        <th>Statut</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="table-body">
+      <!-- Lignes générées par JavaScript -->
+    </tbody>
+  </table>
+</div>
+
+<script>
+  const TOTAL_PLACES = 30;
+  let vehicules = [
+    { id: 1, plaque: "456 تونس 7890", entree: "09:00:12", sortie: "-", statut: "En cours" }
+  ];
+
+  function afficherTableau() {
+    const tbody = document.getElementById("table-body");
+    tbody.innerHTML = "";
+
+    let enCours = 0;
+
+    vehicules.forEach(v => {
+      if (v.statut === "En cours") enCours++;
+
+      const badgeClass = v.statut === "En cours" ? "en-cours" : "termine";
+      const boutonSortie = v.statut === "En cours" 
+        ? `<button class="btn-out" onclick="pointerSortie(${v.id})">Sortie</button>` 
+        : "—";
+
+      tbody.innerHTML += `
+        <tr>
+          <td><strong>${v.plaque}</strong></td>
+          <td>${v.entree}</td>
+          <td>${v.sortie}</td>
+          <td><span class="badge ${badgeClass}">${v.statut}</span></td>
+          <td>${boutonSortie}</td>
+        </tr>
+      `;
+    });
+
+    // Mise à jour des compteurs
+    document.getElementById("count-in").innerText = enCours;
+    document.getElementById("count-free").innerText = `${TOTAL_PLACES - enCours} / ${TOTAL_PLACES}`;
+  }
+
+  function pointerEntree() {
+    const input = document.getElementById("plate-input");
+    const plaque = input.value.trim();
+    if (!plaque) return alert("Veuillez saisir une plaque !");
+
+    const heure = new Date().toLocaleTimeString();
+    vehicules.unshift({
+      id: Date.now(),
+      plaque: plaque,
+      entree: heure,
+      sortie: "-",
+      statut: "En cours"
+    });
+
+    input.value = "";
+    afficherTableau();
+  }
+
+  function pointerSortie(id) {
+    const v = vehicules.find(item => item.id === id);
+    if (v) {
+      v.sortie = new Date().toLocaleTimeString();
+      v.statut = "Terminé";
+      afficherTableau();
+    }
+  }
+
+  // Initialisation au chargement
+  afficherTableau();
+</script>
+
+</body>
+</html>
